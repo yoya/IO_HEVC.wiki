@@ -57,6 +57,26 @@ VPS・SPS・profile_tier_level の値は、仕様書 (H.265 7.3) のシンタッ
 
 NAL ユニットの区切りは、中身をどこまで読んだかではなく開始コードで決まります。
 
+```mermaid
+flowchart TD
+    A["IO_HEVC::parse()"] --> B["開始コード 00 00 01 を探す"]
+    B --> C["IO_HEVC_NAL::parse(): NAL ヘッダ (2 バイト)"]
+    C --> D{"nal_unit_type"}
+    D -- 32 --> V["IO_HEVC_NAL_VPS"]
+    D -- 33 --> S["IO_HEVC_NAL_SPS"]
+    D -- 34 --> P["IO_HEVC_NAL_PPS (中身は読まない)"]
+    D -- それ以外 --> U["IO_HEVC_NAL_Unknown (中身は読まない)"]
+    V --> PTL["IO_HEVC_ProfileTierLevel"]
+    S --> PTL
+    V --> N["nalList に追加。次の開始コードまでが _length"]
+    S --> N
+    P --> N
+    U --> N
+    N --> B
+```
+
+中身は `IO_HEVC_Bit` (エミュレーション防止バイトを読み飛ばす `IO_Bit` の派生) で読みます。
+
 # 実装詳細
 
 ## エミュレーション防止バイト
