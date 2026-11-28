@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 330" width="780" height="330" font-family="sans-serif" font-size="12">
+  <rect width="780" height="330" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">HEVC バイトストリーム (Annex B) の全体像 (sample.265, 1130 バイト)</text>
+  <g fill="#333" font-size="12" text-anchor="middle">
+    <text x="300" y="58">アクセスユニット 1 (1 枚目の画像)</text>
+    <text x="680" y="58">アクセスユニット 2</text>
+  </g>
+  <g stroke="#888" fill="none">
+    <path d="M20,66 L20,72 L580,72 L580,66"/>
+    <path d="M584,66 L584,72 L760,72 L760,66"/>
+  </g>
+  <g stroke="#333" stroke-width="1">
+    <rect x="20"  y="80" width="24" height="50" fill="#e8e8e8"/>
+    <rect x="44"  y="80" width="66" height="50" fill="#cfe3ff"/>
+    <rect x="110" y="80" width="24" height="50" fill="#e8e8e8"/>
+    <rect x="134" y="80" width="66" height="50" fill="#cfe3ff"/>
+    <rect x="200" y="80" width="24" height="50" fill="#e8e8e8"/>
+    <rect x="224" y="80" width="66" height="50" fill="#cfe3ff"/>
+    <rect x="290" y="80" width="20" height="50" fill="#e8e8e8"/>
+    <rect x="310" y="80" width="270" height="50" fill="#ffe2b8"/>
+    <rect x="584" y="80" width="24" height="50" fill="#e8e8e8"/>
+    <rect x="608" y="80" width="152" height="50" fill="#ffe2b8"/>
+  </g>
+  <g fill="#222" text-anchor="middle">
+    <text x="32" y="110" font-size="11">SC</text>
+    <text x="77" y="101">VPS</text><text x="77" y="118" font-size="11">(32)</text>
+    <text x="122" y="110" font-size="11">SC</text>
+    <text x="167" y="101">SPS</text><text x="167" y="118" font-size="11">(33)</text>
+    <text x="212" y="110" font-size="11">SC</text>
+    <text x="257" y="101">PPS</text><text x="257" y="118" font-size="11">(34)</text>
+    <text x="300" y="110" font-size="11">SC</text>
+    <text x="445" y="101">IDR スライス (20, IDR_N_LP)</text><text x="445" y="118" font-size="11">画像のデータ 849 バイト</text>
+    <text x="596" y="110" font-size="11">SC</text>
+    <text x="684" y="101">スライス (1, TRAIL_R)</text><text x="684" y="118" font-size="11">190 バイト</text>
+  </g>
+  <g fill="#666" font-size="10" text-anchor="middle">
+    <text x="20" y="145">0</text><text x="44" y="145">4</text><text x="110" y="145">28</text><text x="134" y="145">32</text>
+    <text x="200" y="145">73</text><text x="224" y="145">77</text><text x="290" y="145">84</text><text x="310" y="145">87</text>
+    <text x="580" y="145">936</text><text x="610" y="145">940</text><text x="760" y="145">1130</text>
+  </g>
+  <text x="20" y="168" fill="#666" font-size="11">SC は開始コード。数字はファイルの先頭からのバイト位置 (横幅は大きさに比例しない)。括弧内は nal_unit_type</text>
+  <text x="20" y="186" fill="#333">開始コードは 00 00 00 01 (4 バイト) か 00 00 01 (3 バイト)。PPS の後の開始コードだけが 3 バイト</text>
+  <!-- NAL unit detail -->
+  <text x="20" y="222" fill="#333" font-weight="bold">NAL ユニット 1 個の中身</text>
+  <g stroke="#333">
+    <rect x="20" y="234" width="110" height="40" fill="#eadcff"/>
+    <rect x="130" y="234" width="440" height="40" fill="#cfe3ff"/>
+  </g>
+  <g fill="#222" text-anchor="middle">
+    <text x="75" y="252">NAL ヘッダ</text><text x="75" y="267" font-size="11">2 バイト</text>
+    <text x="350" y="252">RBSP (中身) + エミュレーション防止バイト</text><text x="350" y="267" font-size="11">種類ごとのシンタックス。最後は rbsp_stop_one_bit (1) と 0 の詰め物</text>
+  </g>
+  <text x="20" y="300" fill="#333">MP4 (hvcC) や Matroska では開始コードの代わりに NAL ユニットの長さ (多くは 4 バイト) を前に置く。</text>
+  <text x="20" y="318" fill="#333">IO_HEVC が読めるのは開始コードで区切った形だけ</text>
+</svg>

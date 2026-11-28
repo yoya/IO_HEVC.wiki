@@ -2,7 +2,7 @@
 
 IO_HEVC は、HEVC (H.265) のバイトストリーム (Annex B 形式) を NAL ユニットに分けて解釈する PHP ライブラリです。
 VPS と SPS の主な値 (プロファイル・ティア・レベル、画像サイズ、色差フォーマット、ビット深度) を読めます。
-[IO_HEIF](https://github.com/yoya/IO_HEIF) が HEIC から hvcC を作るときに使っています。
+[IO_HEIF](https://github.com/yoya/IO_HEIF) が HEVC の Annex B バイトストリームから HEIC の hvcC box を作るときに使っています。
 ビット単位の読み込みに [IO_Bit](https://github.com/yoya/IO_Bit) を使っています。
 
 ライセンスは MIT です。
@@ -43,6 +43,7 @@ PPS・スライス・SEI の中身は解釈しません。書き出し (build) �
 | [設計](https://github.com/yoya/IO_HEVC/wiki/Design) | クラスの構成、NAL ユニットの持ち方、NAL への分け方、エミュレーション防止バイト、既知の制限 |
 | [利用方](https://github.com/yoya/IO_HEVC/wiki/Usage) | NAL ユニットの一覧・SPS の値・元のバイト列の取り出し・指数ゴロム符号のコード例、サンプル |
 | [機能](https://github.com/yoya/IO_HEVC/wiki/API) | クラスごとのプロパティとメソッドの一覧 |
+| [HEVC 形式](https://github.com/yoya/IO_HEVC/wiki/Format) | HEVC の構造の解説 (入門から実務まで、図付き) |
 
 # テスト
 

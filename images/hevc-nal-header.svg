@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 250" width="740" height="250" font-family="sans-serif" font-size="12">
+  <rect width="740" height="250" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">NAL ヘッダ (2 バイト = 16 ビット)</text>
+  <text x="20" y="50" fill="#666" font-size="11">左が最上位ビット。上の数字はヘッダの先頭からのビット位置</text>
+  <g fill="#666" font-size="10" text-anchor="middle">
+    <text x="130" y="72">0</text><text x="160" y="72">1</text><text x="340" y="72">7</text><text x="520" y="72">13</text><text x="610" y="72">16</text>
+  </g>
+  <g stroke="#333">
+    <rect x="130" y="78" width="30" height="34" fill="#ffe2e2"/>
+    <rect x="160" y="78" width="180" height="34" fill="#cfe3ff"/>
+    <rect x="340" y="78" width="180" height="34" fill="#fff6cc"/>
+    <rect x="520" y="78" width="90" height="34" fill="#d6f0d0"/>
+  </g>
+  <g fill="#222" text-anchor="middle" font-size="11">
+    <text x="145" y="100">F</text>
+    <text x="250" y="100">nal_unit_type (6)</text>
+    <text x="430" y="100">nuh_layer_id (6)</text>
+    <text x="565" y="100">tid_plus1 (3)</text>
+  </g>
+  <g fill="#333" font-size="11">
+    <text x="130" y="130">F = forbidden_zero_bit (常に 0)。tid_plus1 = nuh_temporal_id_plus1 (0 は禁止)</text>
+  </g>
+  <g font-family="monospace" fill="#222">
+    <text x="20" y="166">40 01</text><text x="145" y="166" text-anchor="middle">0</text><text x="250" y="166" text-anchor="middle">100000</text><text x="430" y="166" text-anchor="middle">000000</text><text x="565" y="166" text-anchor="middle">001</text>
+    <text x="20" y="188">42 01</text><text x="145" y="188" text-anchor="middle">0</text><text x="250" y="188" text-anchor="middle">100001</text><text x="430" y="188" text-anchor="middle">000000</text><text x="565" y="188" text-anchor="middle">001</text>
+    <text x="20" y="210">28 01</text><text x="145" y="210" text-anchor="middle">0</text><text x="250" y="210" text-anchor="middle">010100</text><text x="430" y="210" text-anchor="middle">000000</text><text x="565" y="210" text-anchor="middle">001</text>
+  </g>
+  <g fill="#333">
+    <text x="620" y="166">32 VPS</text>
+    <text x="620" y="188">33 SPS</text>
+    <text x="620" y="210">20 IDR_N_LP</text>
+  </g>
+  <text x="20" y="238" fill="#666" font-size="11">sample.265 の VPS・SPS・IDR スライスの先頭 2 バイト。どれも nuh_layer_id 0、TemporalId 0</text>
+</svg>

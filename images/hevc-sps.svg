@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 400" width="780" height="400" font-family="sans-serif" font-size="12">
+  <rect width="780" height="400" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">SPS の先頭 (sample.265 の 32 バイト目から)</text>
+  <text x="20" y="48" fill="#666" font-size="11">下の数字は NAL ユニットの先頭からのバイト位置。赤い 03 はエミュレーション防止バイト (中身ではない)</text>
+  <rect x="20" y="60" width="32" height="30" fill="#eadcff" stroke="#333"/>
+  <text x="36" y="80" text-anchor="middle" font-family="monospace" fill="#222">42</text>
+  <text x="36" y="104" text-anchor="middle" font-size="10" fill="#666">0</text>
+  <rect x="52" y="60" width="32" height="30" fill="#eadcff" stroke="#333"/>
+  <text x="68" y="80" text-anchor="middle" font-family="monospace" fill="#222">01</text>
+  <text x="68" y="104" text-anchor="middle" font-size="10" fill="#666">1</text>
+  <rect x="84" y="60" width="32" height="30" fill="#fff6cc" stroke="#333"/>
+  <text x="100" y="80" text-anchor="middle" font-family="monospace" fill="#222">01</text>
+  <text x="100" y="104" text-anchor="middle" font-size="10" fill="#666">2</text>
+  <rect x="116" y="60" width="32" height="30" fill="#cfe3ff" stroke="#333"/>
+  <text x="132" y="80" text-anchor="middle" font-family="monospace" fill="#222">01</text>
+  <text x="132" y="104" text-anchor="middle" font-size="10" fill="#666">3</text>
+  <rect x="148" y="60" width="32" height="30" fill="#cfe3ff" stroke="#333"/>
+  <text x="164" y="80" text-anchor="middle" font-family="monospace" fill="#222">60</text>
+  <text x="164" y="104" text-anchor="middle" font-size="10" fill="#666">4</text>
+  <rect x="180" y="60" width="32" height="30" fill="#cfe3ff" stroke="#333"/>
+  <text x="196" y="80" text-anchor="middle" font-family="monospace" fill="#222">00</text>
+  <text x="196" y="104" text-anchor="middle" font-size="10" fill="#666">5</text>
+  <rect x="212" y="60" width="32" height="30" fill="#cfe3ff" stroke="#333"/>
+  <text x="228" y="80" text-anchor="middle" font-family="monospace" fill="#222">00</text>
+  <text x="228" y="104" text-anchor="middle" font-size="10" fill="#666">6</text>
+  <rect x="244" y="60" width="32" height="30" fill="#ffcccc" stroke="#333"/>
+  <text x="260" y="80" text-anchor="middle" font-family="monospace" fill="#c00">03</text>
+  <text x="260" y="104" text-anchor="middle" font-size="10" fill="#666">7</text>
+  <rect x="276" y="60" width="32" height="30" fill="#cfe3ff" stroke="#333"/>
+  <text x="292" y="80" text-anchor="middle" font-family="monospace" fill="#222">00</text>
+  <text x="292" y="104" text-anchor="middle" font-size="10" fill="#666">8</text>
+  <rect x="308" y="60" width="32" height="30" fill="#cfe3ff" stroke="#333"/>
+  <text x="324" y="80" text-anchor="middle" font-family="monospace" fill="#222">90</text>
+  <text x="324" y="104" text-anchor="middle" font-size="10" fill="#666">9</text>
+  <rect x="340" y="60" width="32" height="30" fill="#cfe3ff" stroke="#333"/>
+  <text x="356" y="80" text-anchor="middle" font-family="monospace" fill="#222">00</text>
+  <text x="356" y="104" text-anchor="middle" font-size="10" fill="#666">10</text>
+  <rect x="372" y="60" width="32" height="30" fill="#cfe3ff" stroke="#333"/>
+  <text x="388" y="80" text-anchor="middle" font-family="monospace" fill="#222">00</text>
+  <text x="388" y="104" text-anchor="middle" font-size="10" fill="#666">11</text>
+  <rect x="404" y="60" width="32" height="30" fill="#ffcccc" stroke="#333"/>
+  <text x="420" y="80" text-anchor="middle" font-family="monospace" fill="#c00">03</text>
+  <text x="420" y="104" text-anchor="middle" font-size="10" fill="#666">12</text>
+  <rect x="436" y="60" width="32" height="30" fill="#cfe3ff" stroke="#333"/>
+  <text x="452" y="80" text-anchor="middle" font-family="monospace" fill="#222">00</text>
+  <text x="452" y="104" text-anchor="middle" font-size="10" fill="#666">13</text>
+  <rect x="468" y="60" width="32" height="30" fill="#cfe3ff" stroke="#333"/>
+  <text x="484" y="80" text-anchor="middle" font-family="monospace" fill="#222">00</text>
+  <text x="484" y="104" text-anchor="middle" font-size="10" fill="#666">14</text>
+  <rect x="500" y="60" width="32" height="30" fill="#ffcccc" stroke="#333"/>
+  <text x="516" y="80" text-anchor="middle" font-family="monospace" fill="#c00">03</text>
+  <text x="516" y="104" text-anchor="middle" font-size="10" fill="#666">15</text>
+  <rect x="532" y="60" width="32" height="30" fill="#cfe3ff" stroke="#333"/>
+  <text x="548" y="80" text-anchor="middle" font-family="monospace" fill="#222">00</text>
+  <text x="548" y="104" text-anchor="middle" font-size="10" fill="#666">16</text>
+  <rect x="564" y="60" width="32" height="30" fill="#cfe3ff" stroke="#333"/>
+  <text x="580" y="80" text-anchor="middle" font-family="monospace" fill="#222">1e</text>
+  <text x="580" y="104" text-anchor="middle" font-size="10" fill="#666">17</text>
+  <rect x="596" y="60" width="32" height="30" fill="#d6f0d0" stroke="#333"/>
+  <text x="612" y="80" text-anchor="middle" font-family="monospace" fill="#222">a0</text>
+  <text x="612" y="104" text-anchor="middle" font-size="10" fill="#666">18</text>
+  <rect x="628" y="60" width="32" height="30" fill="#d6f0d0" stroke="#333"/>
+  <text x="644" y="80" text-anchor="middle" font-family="monospace" fill="#222">20</text>
+  <text x="644" y="104" text-anchor="middle" font-size="10" fill="#666">19</text>
+  <rect x="660" y="60" width="32" height="30" fill="#d6f0d0" stroke="#333"/>
+  <text x="676" y="80" text-anchor="middle" font-family="monospace" fill="#222">81</text>
+  <text x="676" y="104" text-anchor="middle" font-size="10" fill="#666">20</text>
+  <rect x="692" y="60" width="32" height="30" fill="#d6f0d0" stroke="#333"/>
+  <text x="708" y="80" text-anchor="middle" font-family="monospace" fill="#222">05</text>
+  <text x="708" y="104" text-anchor="middle" font-size="10" fill="#666">21</text>
+  <rect x="724" y="60" width="32" height="30" fill="#d6f0d0" stroke="#333"/>
+  <text x="740" y="80" text-anchor="middle" font-family="monospace" fill="#222">96</text>
+  <text x="740" y="104" text-anchor="middle" font-size="10" fill="#666">22</text>
+  <text x="762" y="80" fill="#666">…</text>
+  <path d="M22,116 L22,122 L82,122 L82,116" fill="none" stroke="#888"/>
+  <text x="52" y="138" text-anchor="middle" fill="#333" font-size="11">NAL ヘッダ</text>
+  <path d="M86,116 L86,122 L114,122 L114,116" fill="none" stroke="#888"/>
+  <text x="100" y="138" text-anchor="middle" fill="#333" font-size="11">①</text>
+  <path d="M118,116 L118,122 L594,122 L594,116" fill="none" stroke="#888"/>
+  <text x="356" y="138" text-anchor="middle" fill="#333" font-size="11">profile_tier_level (中身 12 バイト + 防止バイト 3)</text>
+  <path d="M598,116 L598,122 L754,122 L754,116" fill="none" stroke="#888"/>
+  <text x="676" y="138" text-anchor="middle" fill="#333" font-size="11">ue(v) が続く (下)</text>
+  <text x="20" y="166" fill="#333" font-size="11">① sps_video_parameter_set_id (4 ビット)、sps_max_sub_layers_minus1 (3)、sps_temporal_id_nesting_flag (1) = 0000 000 1</text>
+  <text x="20" y="200" fill="#333" font-weight="bold">18〜22 バイト目 (a0 20 81 05 96) を 1 ビットずつ見る</text>
+  <text x="28" y="226" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <line x1="20" y1="212" x2="20" y2="232" stroke="#bbb"/>
+  <text x="46" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="62" y="226" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="80" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="96" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="114" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="130" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="148" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="164" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <line x1="156" y1="212" x2="156" y2="232" stroke="#bbb"/>
+  <text x="182" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="198" y="226" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="216" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="232" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="250" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="266" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="284" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="300" y="226" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <line x1="292" y1="212" x2="292" y2="232" stroke="#bbb"/>
+  <text x="318" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="334" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="352" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="368" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="386" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="402" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="420" y="226" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="436" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <line x1="428" y1="212" x2="428" y2="232" stroke="#bbb"/>
+  <text x="454" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="470" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="488" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="504" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="522" y="226" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="538" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="556" y="226" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="572" y="226" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <line x1="564" y1="212" x2="564" y2="232" stroke="#bbb"/>
+  <text x="590" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="606" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="624" y="226" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="640" y="226" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="658" y="226" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="674" y="226" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="692" y="226" text-anchor="middle" font-family="monospace" fill="#aaa">0</text>
+  <rect x="21" y="236" width="15" height="8" fill="#cfe3ff" stroke="#666"/>
+  <rect x="38" y="236" width="49" height="8" fill="#fff6cc" stroke="#666"/>
+  <rect x="89" y="236" width="219" height="8" fill="#d6f0d0" stroke="#666"/>
+  <rect x="310" y="236" width="219" height="8" fill="#ffe2b8" stroke="#666"/>
+  <rect x="531" y="236" width="15" height="8" fill="#eadcff" stroke="#666"/>
+  <rect x="548" y="236" width="15" height="8" fill="#ffe2e2" stroke="#666"/>
+  <rect x="565" y="236" width="15" height="8" fill="#ffe2e2" stroke="#666"/>
+  <rect x="582" y="236" width="83" height="8" fill="#cfe3ff" stroke="#666"/>
+  <rect x="667" y="236" width="15" height="8" fill="#fff6cc" stroke="#666"/>
+  <rect x="20" y="254.0" width="10" height="8" fill="#cfe3ff" stroke="#666"/>
+  <text x="36" y="262.0" font-size="11" fill="#222"><tspan font-family="monospace">1</tspan> sps_seq_parameter_set_id = 0</text>
+  <rect x="20" y="269.0" width="10" height="8" fill="#fff6cc" stroke="#666"/>
+  <text x="36" y="277.0" font-size="11" fill="#222"><tspan font-family="monospace">010</tspan> chroma_format_idc = 1 (4:2:0)</text>
+  <rect x="20" y="284.0" width="10" height="8" fill="#d6f0d0" stroke="#666"/>
+  <text x="36" y="292.0" font-size="11" fill="#222"><tspan font-family="monospace">0000001000001</tspan> pic_width_in_luma_samples = 64</text>
+  <rect x="20" y="299.0" width="10" height="8" fill="#ffe2b8" stroke="#666"/>
+  <text x="36" y="307.0" font-size="11" fill="#222"><tspan font-family="monospace">0000001000001</tspan> pic_height_in_luma_samples = 64</text>
+  <rect x="20" y="314.0" width="10" height="8" fill="#eadcff" stroke="#666"/>
+  <text x="36" y="322.0" font-size="11" fill="#222"><tspan font-family="monospace">0</tspan> conformance_window_flag = 0</text>
+  <rect x="20" y="329.0" width="10" height="8" fill="#ffe2e2" stroke="#666"/>
+  <text x="36" y="337.0" font-size="11" fill="#222"><tspan font-family="monospace">1</tspan> bit_depth_luma_minus8 = 0</text>
+  <rect x="20" y="344.0" width="10" height="8" fill="#ffe2e2" stroke="#666"/>
+  <text x="36" y="352.0" font-size="11" fill="#222"><tspan font-family="monospace">1</tspan> bit_depth_chroma_minus8 = 0</text>
+  <rect x="20" y="359.0" width="10" height="8" fill="#cfe3ff" stroke="#666"/>
+  <text x="36" y="367.0" font-size="11" fill="#222"><tspan font-family="monospace">00101</tspan> log2_max_pic_order_cnt_lsb_minus4 = 4</text>
+  <rect x="20" y="374.0" width="10" height="8" fill="#fff6cc" stroke="#666"/>
+  <text x="36" y="382.0" font-size="11" fill="#222"><tspan font-family="monospace">1</tspan> sps_sub_layer_ordering_info_present_flag = 1</text>
+  <text x="440" y="270" fill="#333" font-size="11">ue(v) (指数ゴロム符号) の読み方:</text>
+  <text x="440" y="288" fill="#333" font-size="11">先頭の 0 を数える (n 個) → 1 を読む</text>
+  <text x="440" y="306" fill="#333" font-size="11">→ 続く n ビットを x として 2^n − 1 + x</text>
+  <text x="440" y="330" fill="#333" font-size="11" font-family="monospace">0000001000001: n=6, x=1 → 63+1 = 64</text>
+  <text x="440" y="348" fill="#333" font-size="11" font-family="monospace">010: n=1, x=0 → 1</text>
+  <text x="440" y="366" fill="#333" font-size="11" font-family="monospace">1: n=0 → 0</text>
+</svg>
