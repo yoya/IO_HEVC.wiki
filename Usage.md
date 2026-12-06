@@ -73,6 +73,35 @@ echo bin2hex($hevc->getNALRawDataByType(34)), PHP_EOL;  // PPS_NUT
 4401c172b46240
 ```
 
+## 書き換えて書き出す
+
+`build()` は、NAL ヘッダを `header` の値から書き、それ以外は元のバイト列のまま書き出します。例は TRAIL_R (1) の NAL ユニットを TRAIL_N (0) に変えます。
+
+```php
+require_once 'IO/HEVC.php';
+
+$hevc = new IO_HEVC();
+$hevc->parse(file_get_contents($argv[1]));
+foreach ($hevc->nalList as $nal) {
+    if ($nal->header['nal_unit_type'] === 1) {        // TRAIL_R
+        $nal->header['nal_unit_type'] = 0;            // TRAIL_N に変える
+    }
+}
+file_put_contents($argv[2], $hevc->build());
+```
+
+```
+% php edit.php tests/data/main.hevc out.265
+% cmp -l tests/data/main.hevc out.265
+   107   2   0
+% php sample/hevcdump.php -f out.265 | tail -3
+    forbidden_zero_bit:0 nal_unit_type:0((unknown))
+    nuh_layer_id:0 nuh_temporal_id_plus1:2
+unit:
+```
+
+NAL ヘッダの 1 バイト目 (`02` → `00`) だけが変わります。SPS などの中身の値 (`$nal->unit->pic_width_in_luma_samples` など) を変えても、出力には反映されません。
+
 ## 指数ゴロム符号を読む
 
 `IO_HEVC_Bit` は、HEVC の RBSP を読むための `IO_Bit` です。
@@ -133,7 +162,38 @@ header:
 unit:
 ```
 
+`-h` を付けると、NAL ユニットごとに、開始コードから NAL ユニットの終わりまでの 16 進ダンプを出します (アドレスは入力の先頭からの位置)。
+
+```
+% php sample/hevcdump.php -f tests/data/main.hevc -h
+header:
+    forbidden_zero_bit:0 nal_unit_type:35((unknown))
+    nuh_layer_id:0 nuh_temporal_id_plus1:1
+unit:
+             0  1  2  3  4  5  6  7   8  9  a  b  c  d  e  f  0123456789abcdef
+0x00000000     00 00 00 01 46 01 50                               F P
+(omit)
+header:
+    forbidden_zero_bit:0 nal_unit_type:19(IDR_W_RADL)
+    nuh_layer_id:0 nuh_temporal_id_plus1:1
+unit:
+             0  1  2  3  4  5  6  7   8  9  a  b  c  d  e  f  0123456789abcdef
+0x00000050                    00 00  01 26 01 af 00 00 03 00           &      
+0x00000060  00 03 01 02 03 80                                       
+(omit)
+```
+
 `-f` が無いか、ファイルが読めないときは、使い方を標準エラーに出して終了コード 1 で終わります。
+
+### hevcrebuild.php
+
+解釈した結果から `build()` で書き出し直したものを標準出力に出します。`-f -` で標準入力から読みます。手を加えないので、入力と同じバイト列になります。
+
+```
+% php vendor/yoya/io_hevc/sample/hevcrebuild.php -f input.265 > output.265
+```
+
+`-f` が無いか、ファイルが読めないときは使い方を、`parse()` や `build()` が例外を投げたときはそのメッセージを標準エラーに出し、終了コード 1 で終わります。
 
 ### hevcnalu.php
 

@@ -11,7 +11,10 @@
 | `parse($hevcdata, $opts = array())` | バイトストリームを NAL ユニットに分けて読み、`nalList` を作る。`$opts` は見ない |
 | `getNALByType($type)` | `nal_unit_type` が `$type` の最初の `IO_HEVC_NAL`。無ければ `null` |
 | `getNALRawDataByType($type)` | 同じく、元のバイト列 (開始コードを除き、NAL ヘッダとエミュレーション防止バイトを含む)。無ければ `null` |
-| `dump()` | すべての NAL ユニットを表示する |
+| `dump($opts = array())` | すべての NAL ユニットを表示する。`$opts['hexdump']` が真なら、NAL ユニットごとに開始コードからの 16 進ダンプも出す |
+| `build($opts = array())` | `nalList` からバイトストリームを書き出し、文字列で返す (下記)。`$opts` は見ない |
+
+`build()` は、最初の開始コードより前のバイト列と各開始コード (3 / 4 バイト) を入力のまま、NAL ヘッダを `header` の値から、NAL ヘッダより後ろ (エミュレーション防止バイトを含む) を元のバイト列のまま書きます。VPS・SPS の中身は書き直しません。HEVC のバイトストリームには長さのフィールドが無いので、計算し直す値はありません。`header` の値がビット幅に収まらないとき、`parse()` の前に呼んだときは `Exception` を投げます。
 
 ## IO_HEVC_NAL
 
@@ -20,7 +23,8 @@
 | `parse($bit)` | `IO_HEVC_Bit` の現在の位置から NAL ヘッダと中身を読む |
 | `parseNALU_Header($bit)` | NAL ヘッダ (2 バイト) を読み、配列で返す |
 | `getUnitTypeString($type)` | `nal_unit_type` の名前 (19 `IDR_W_RADL`, 20 `IDR_N_LP`, 32 `VPS_NUT`, 33 `SPS_NUT`, 34 `PPS_NUT`, 39 `PREFIX_SEI_NUT`, 40 `SUFFIX_SEI_NUT`、それ以外は `(unknown)`) |
-| `dump()` | ヘッダと中身を表示する |
+| `dump($opts = array(), $bitio = null)` | ヘッダと中身を表示する。`$opts['hexdump']` が真なら、`$bitio` (元のデータを入れた `IO_Bit`) で `_startOffset` からの 16 進ダンプも出す |
+| `build($data)` | `$data` (元のデータ) から、開始コード + NAL ヘッダ (値から) + 残りのバイト列を返す。`IO_HEVC::build()` が使う |
 
 ## IO_HEVC_NAL_VPS / IO_HEVC_NAL_SPS / IO_HEVC_NAL_PPS / IO_HEVC_NAL_Unknown
 

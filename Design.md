@@ -37,6 +37,7 @@
 | `header` | NAL ヘッダの配列。キーは `forbidden_zero_bit`, `nal_unit_type`, `nuh_layer_id`, `nuh_temporal_id_plus1` |
 | `unit` | 種類ごとのオブジェクト (上のクラス表) |
 | `_offset` / `_length` | 元のデータでの、NAL ヘッダの先頭の位置と長さ (開始コードを除く) |
+| `_startOffset` | 元のデータでの、開始コードの先頭の位置 (4 バイトの開始コードなら先頭の 00 から)。2 個目からは前の NAL ユニットの終わりと同じ |
 
 VPS・SPS・profile_tier_level の値は、仕様書 (H.265 7.3) のシンタックス要素名のプロパティで持ちます (`$sps->unit->pic_width_in_luma_samples` など)。
 条件付きの要素 (`separate_colour_plane_flag`, `conf_win_*_offset` など) は、条件を満たすときだけ作られます。
@@ -77,6 +78,15 @@ flowchart TD
 
 中身は `IO_HEVC_Bit` (エミュレーション防止バイトを読み飛ばす `IO_Bit` の派生) で読みます。
 
+## build の流れ
+
+1. 最初の NAL ユニットの `_startOffset` より前のバイト列を、入力のまま書く (NAL ユニットが無ければ入力全体)。
+2. NAL ユニットごとに、`_startOffset` から `_offset` まで (開始コード) を入力のまま書く。
+3. `header` の 4 つの値から NAL ヘッダ (2 バイト) を書く。
+4. `_offset + 2` から `_length - 2` バイト (エミュレーション防止バイトを含む中身) を入力のまま書く。
+
+手を加えずに parse したものは、入力と同じバイト列になります。
+
 # 実装詳細
 
 ## エミュレーション防止バイト
@@ -98,6 +108,7 @@ flowchart TD
 - データが足りないときは `IO_Bit_Exception` が出ます。
 - `getNALByType()` / `getNALRawDataByType()` は、その種類が無ければ `null` を返します。
 - `hevcdump.php` / `hevcnalu.php` は、`parse()` の例外をメッセージとスタックトレース付きで標準出力に出し、終了コード 1 で終わります。
+- `build()` は、`header` の値がビット幅に収まらないとき、`parse()` の前に呼んだときに `Exception` を投げます。`hevcrebuild.php` は例外のメッセージを標準エラーに出し、終了コード 1 で終わります。
 
 # 既知の制限
 
@@ -105,6 +116,6 @@ flowchart TD
 - `nuh_layer_id` が 0 でない SPS (H.265 Annex F) には対応していない。
 - SPS のプロパティ名 `ps_seq_parameter_set_id` は仕様書の `sps_seq_parameter_set_id` の誤記だが、互換性のためそのままにしている。
 - NAL ユニットの長さで読む範囲を区切らない。中身が途中で切れていると、次の NAL ユニットのデータまで読む。
-- `parse()` の `$opts` と、hevcdump.php の `-h` `-t` `-v` `-d` は効果が無い。
+- `parse()` の `$opts` と、hevcdump.php の `-t` `-v` `-d` は効果が無い。
 - hevcnalu.php は `-t` が必須 (無いと警告が出て何も出力しない)。標準入力 (`-f -`) には対応していない。
-- 書き出し (build) の機能は無い。
+- `build()` は VPS・SPS などの中身を書き直さない。`$nal->unit` の値 (`pic_width_in_luma_samples` など) を変えても出力には反映されない。

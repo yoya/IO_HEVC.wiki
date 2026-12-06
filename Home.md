@@ -32,16 +32,20 @@ composer でも、PHP の include_path に置いても動きます。PHP 5.4 以
 - profile_tier_level: general の値とサブレイヤの値
 - 種類を指定して NAL ユニットを取り出す (解釈した値、または元のバイト列)
 - エミュレーション防止バイトの読み飛ばしと、指数ゴロム符号の読み込み (`IO_HEVC_Bit`)
-- 構造のダンプ (`sample/hevcdump.php`)、NAL ユニットの取り出し (`sample/hevcnalu.php`)
+- 解釈した結果からバイトストリームを書き出す (`build()`)。NAL ヘッダは値から書き、それ以外は元のバイト列のまま
+- 構造のダンプ (`sample/hevcdump.php`、`-h` で NAL ユニットごとの 16 進ダンプ付き)、NAL ユニットの取り出し (`sample/hevcnalu.php`)、書き出し直し (`sample/hevcrebuild.php`)
 
-PPS・スライス・SEI の中身は解釈しません。書き出し (build) の機能もありません。
+## できないこと
+
+- PPS・スライス・SEI の中身は解釈しません。
+- `build()` は VPS・SPS の中身を書き直しません。SPS などの値を変えても出力には反映されません。
 
 # ページ一覧
 
 | ページ | 内容 |
 |---|---|
-| [設計](https://github.com/yoya/IO_HEVC/wiki/Design) | クラスの構成、NAL ユニットの持ち方、NAL への分け方、エミュレーション防止バイト、既知の制限 |
-| [利用方](https://github.com/yoya/IO_HEVC/wiki/Usage) | NAL ユニットの一覧・SPS の値・元のバイト列の取り出し・指数ゴロム符号のコード例、サンプル |
+| [設計](https://github.com/yoya/IO_HEVC/wiki/Design) | クラスの構成、NAL ユニットの持ち方、NAL への分け方、書き出しの流れ、エミュレーション防止バイト、既知の制限 |
+| [利用方](https://github.com/yoya/IO_HEVC/wiki/Usage) | NAL ユニットの一覧・SPS の値・元のバイト列の取り出し・書き換えて書き出す・指数ゴロム符号のコード例、サンプル |
 | [機能](https://github.com/yoya/IO_HEVC/wiki/API) | クラスごとのプロパティとメソッドの一覧 |
 | [HEVC 形式](https://github.com/yoya/IO_HEVC/wiki/Format) | HEVC の構造の解説 (入門から実務まで、図付き) |
 
