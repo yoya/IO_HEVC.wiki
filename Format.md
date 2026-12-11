@@ -350,6 +350,14 @@ HEVC のデータを読むプログラムでは、次の点に気を付けます
 | `php sample/hevcdump.php -f in.265` | IO_HEVC で NAL ユニットごとに出す |
 | `php sample/hevcnalu.php -f in.265 -t 33` | 指定した種類の NAL ユニットを取り出す |
 
+## 00 00 03 01 は開始コードに見えないようにした符号列
+
+Annex B では `00 00 01` が NAL unit の開始を示す。ペイロードに同じ並びが必要なとき、エンコーダは `00 00 03 01` と書く。読み手はまず開始コードで個々の NAL unit を切り出し、NAL ヘッダを除いた中で emulation prevention の `03` を外して RBSP を得る。
+
+この順番には理由がある。先にストリーム全体から `03` を除くと、元のペイロードの途中に偽の開始コードが出現する。`main.hevc` は 3 バイト・4 バイトの開始コードと、エミュレーション防止バイトを含む IDR スライスを同じファイルで扱う例。
+
+[テストデータ生成コード](https://github.com/yoya/IO_HEVC/blob/master/tests/data/make.php) · [テストの期待値](https://github.com/yoya/IO_HEVC/blob/master/tests/run.php)
+
 ## 仕様
 
 - [ITU-T H.265 High efficiency video coding](https://www.itu.int/rec/T-REC-H.265) (無料で読める。ISO/IEC 23008-2 と同じ内容)
