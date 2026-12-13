@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 330" width="780" height="330" font-family="sans-serif" font-size="12">
+  <rect width="780" height="330" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">エミュレーション防止バイト (0x03) の入れ方と外し方</text>
+  <text x="20" y="56" font-weight="bold" fill="#222">書く側: 00 00 の後に 00〜03 が来たら、その前に 03 を入れる</text>
+  <g font-family="monospace" font-size="13" fill="#222">
+    <text x="40" y="84">RBSP</text>
+    <text x="40" y="114">NAL</text>
+  </g>
+  <g stroke="#333" font-family="monospace" font-size="13">
+    <rect x="110" y="68" width="34" height="24" fill="#cfe3ff"/><rect x="144" y="68" width="34" height="24" fill="#cfe3ff"/><rect x="178" y="68" width="34" height="24" fill="#cfe3ff"/><rect x="212" y="68" width="34" height="24" fill="#cfe3ff"/><rect x="246" y="68" width="34" height="24" fill="#cfe3ff"/><rect x="280" y="68" width="34" height="24" fill="#cfe3ff"/>
+    <rect x="110" y="98" width="34" height="24" fill="#cfe3ff"/><rect x="144" y="98" width="34" height="24" fill="#cfe3ff"/><rect x="178" y="98" width="34" height="24" fill="#ffe2b8"/><rect x="212" y="98" width="34" height="24" fill="#cfe3ff"/><rect x="246" y="98" width="34" height="24" fill="#cfe3ff"/><rect x="280" y="98" width="34" height="24" fill="#ffe2b8"/><rect x="314" y="98" width="34" height="24" fill="#cfe3ff"/>
+  </g>
+  <g font-family="monospace" font-size="13" fill="#222" text-anchor="middle">
+    <text x="127" y="85">00</text><text x="161" y="85">00</text><text x="195" y="85">00</text><text x="229" y="85">00</text><text x="263" y="85">01</text><text x="297" y="85">02</text>
+    <text x="127" y="115">00</text><text x="161" y="115">00</text><text x="195" y="115">03</text><text x="229" y="115">00</text><text x="263" y="115">00</text><text x="297" y="115">03</text><text x="331" y="115">01</text>
+  </g>
+  <text x="370" y="85" fill="#333" font-size="11">(main.hevc の IDR スライスの RBSP の一部。02 は続きの 1 バイト)</text>
+  <text x="370" y="115" fill="#333" font-size="11">橙が入れた 03。00 00 03 00 と 00 00 03 01 は許される並び</text>
+  <text x="20" y="160" font-weight="bold" fill="#222">読む側の順番</text>
+  <g stroke="#333">
+    <rect x="20" y="172" width="220" height="50" fill="#e8e8e8"/>
+    <rect x="280" y="172" width="220" height="50" fill="#d6f0d0"/>
+    <rect x="540" y="172" width="220" height="50" fill="#cfe3ff"/>
+  </g>
+  <g fill="#222" font-size="11" text-anchor="middle">
+    <text x="130" y="192">1. 開始コード 00 00 01 で</text><text x="130" y="208">NAL ユニットに切る</text>
+    <text x="390" y="192">2. NAL ヘッダ (2 バイト) の後で</text><text x="390" y="208">00 00 03 の 03 を外す</text>
+    <text x="650" y="192">3. RBSP をビット単位で読む</text><text x="650" y="208">(u(n)、ue(v)、se(v))</text>
+  </g>
+  <g stroke="#888" fill="#888"><path d="M240,197 L276,197"/><path d="M500,197 L536,197"/></g>
+  <g fill="#333" font-size="11">
+    <text x="20" y="252">NAL ユニットの中に、バイト境界から 00 00 00、00 00 01、00 00 02 は現れない。最後のバイトは 00 にならない</text>
+    <text x="20" y="272">RBSP が 00 で終わる (cabac_zero_word を足した) ときは、最後に 03 を 1 つ足す</text>
+    <text x="20" y="292">2 と 1 を逆にすると、外した 03 の跡 (00 00 01) を開始コードと取り違える</text>
+  </g>
+  <text x="20" y="318" fill="#666" font-size="11">決まりは H.265 の NAL ユニットのセマンティクス (HM の NALwrite.cpp のコメントに引用がある)</text>
+</svg>

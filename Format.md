@@ -10,8 +10,8 @@ IO_HEVC での読み方は [[設計|Design]] と [[利用方|Usage]] にあり�
 |---|---|---|
 | 1. 入門 | 動画を扱ったことがある人 | HEVC とは何か、全体の形 |
 | 2. 基礎 | バイナリを読んでみたい人 | 開始コード、NAL ヘッダ、実際のバイト列 |
-| 3. 詳細 | パーサを書く・直す人 | NAL ユニットの種類、VPS・SPS・profile_tier_level のフィールド、指数ゴロム符号 |
-| 4. 実務 | 実際のファイルを扱う人 | 読む手順、MP4 との違い、版と拡張、落とし穴、道具 |
+| 3. 詳細 | パーサを書く・直す人 | NAL ユニットの全種類、NAL ヘッダの値の決まり、エミュレーション防止とバイトストリームの要素、VPS・SPS・profile_tier_level、指数ゴロム符号、プロファイルの全番号、SEI の payloadType、値の上限 |
+| 4. 実務 | 実際のファイルを扱う人 | 読む手順、MP4 との違い、版と拡張、落とし穴、安全、hvcC の癖、脆弱性、道具、うんちく |
 
 例に使う `sample.265` は、ffmpeg (libx265) で 64x64 の画像 2 枚を Main プロファイルで符号化した 1130 バイトのファイルです。
 
@@ -147,30 +147,114 @@ unit:
 
 ## NAL ユニットの種類
 
-`nal_unit_type` の値です (H.265 の Table 7-1)。0〜31 が画像のデータを運ぶ VCL NAL ユニット、32 以降がそれ以外 (non-VCL) です。
+`nal_unit_type` は 6 ビットで、0〜63 のすべての値に名前か役割が決まっています (H.265 の Table 7-1)。0〜31 が画像のデータを運ぶ VCL NAL ユニット、32〜63 がそれ以外 (non-VCL) です。
 
-| 値 | 名前 | 内容 |
+| 値 | 名前 | 種類 | 中身 | IO_HEVC |
+|---|---|---|---|---|
+| 0, 1 | `TRAIL_N`, `TRAIL_R` | VCL | 普通のスライス (ランダムアクセス点の後ろで、表示も後ろ) | 名前なし、ヘッダだけ |
+| 2, 3 | `TSA_N`, `TSA_R` | VCL | 時間方向のサブレイヤを上へ切り替えられる位置 (Temporal Sub-layer Access) | 名前なし、ヘッダだけ |
+| 4, 5 | `STSA_N`, `STSA_R` | VCL | 1 段上のサブレイヤへ切り替えられる位置 (Step-wise TSA) | 名前なし、ヘッダだけ |
+| 6, 7 | `RADL_N`, `RADL_R` | VCL | ランダムアクセス点より前に表示され、そこから再生しても正しく復号できる (Random Access Decodable Leading) | 名前なし、ヘッダだけ |
+| 8, 9 | `RASL_N`, `RASL_R` | VCL | ランダムアクセス点より前に表示され、そこから再生すると捨てる (Random Access Skipped Leading) | 名前なし、ヘッダだけ |
+| 10〜15 | `RSV_VCL_N10` `RSV_VCL_R11` `RSV_VCL_N12` `RSV_VCL_R13` `RSV_VCL_N14` `RSV_VCL_R15` | VCL | 予約 (参照されない / される画像用) | 名前なし、ヘッダだけ |
+| 16〜18 | `BLA_W_LP`, `BLA_W_RADL`, `BLA_N_LP` | VCL (IRAP) | Broken Link Access。つなぎ合わせた位置のランダムアクセス点 | 名前なし、ヘッダだけ |
+| 19, 20 | `IDR_W_RADL`, `IDR_N_LP` | VCL (IRAP) | IDR。それより前の画像を参照しない | 名前を返す |
+| 21 | `CRA_NUT` | VCL (IRAP) | Clean Random Access。後ろに RASL が続いてよい | 名前なし、ヘッダだけ |
+| 22, 23 | `RSV_IRAP_VCL22`, `RSV_IRAP_VCL23` | VCL (IRAP) | 予約 (IRAP 用) | 名前なし、ヘッダだけ |
+| 24〜31 | `RSV_VCL24`〜`RSV_VCL31` | VCL | 予約 | 名前なし、ヘッダだけ |
+| 32 | `VPS_NUT` | non-VCL | ビデオパラメータセット | 名前を返し、先頭を解釈する |
+| 33 | `SPS_NUT` | non-VCL | シーケンスパラメータセット | 名前を返し、先頭を解釈する |
+| 34 | `PPS_NUT` | non-VCL | ピクチャパラメータセット | 名前を返す。中身は読まない |
+| 35 | `AUD_NUT` | non-VCL | アクセスユニットの区切り。`pic_type` (3 ビット、0〜2) と rbsp_trailing_bits | 名前なし、ヘッダだけ |
+| 36 | `EOS_NUT` | non-VCL | シーケンスの終わり。中身は空 | 名前なし、ヘッダだけ |
+| 37 | `EOB_NUT` | non-VCL | ビットストリームの終わり。中身は空 | 名前なし、ヘッダだけ |
+| 38 | `FD_NUT` | non-VCL | フィラーデータ (パディング) | 名前なし、ヘッダだけ |
+| 39 | `PREFIX_SEI_NUT` | non-VCL | 前置の SEI (下の payloadType) | 名前を返す |
+| 40 | `SUFFIX_SEI_NUT` | non-VCL | 後置の SEI | 名前を返す |
+| 41〜47 | `RSV_NVCL41`〜`RSV_NVCL47` | non-VCL | 予約 | 名前なし、ヘッダだけ |
+| 48〜63 | `UNSPEC48`〜`UNSPEC63` | non-VCL | 規定なし (unspecified)。H.265 は意味を決めず、アプリケーションに任せる | 名前なし、ヘッダだけ |
+
+![nal_unit_type の 64 個の値の分類](https://raw.githubusercontent.com/wiki/yoya/IO_HEVC/images/hevc-nal-types.svg)
+
+- 0〜15 の名前の `_N` (偶数) は、同じサブレイヤの他の画像から参照されない画像、`_R` (奇数) は参照されうる画像です。
+- 16〜23 が IRAP (Intra Random Access Point) で、再生はここから始められます。
+- 名前の綴りは H.265 と FFmpeg の `hevc.h` に合わせています。HM (リファレンス実装) は `NAL_UNIT_CODED_SLICE_TRAIL_N` のような長い名前を使います。
+- IO_HEVC の「名前を返す」は `getUnitTypeString()` が名前を返すもの、「ヘッダだけ」は NAL ヘッダの 2 バイトだけを読み、中身を `IO_HEVC_NAL_Unknown` として持つものです。
+
+### NAL ヘッダの値の決まり
+
+| フィールド | 値 | 決まり |
 |---|---|---|
-| 0, 1 | `TRAIL_N`, `TRAIL_R` | 普通のスライス |
-| 2〜5 | `TSA_N` `TSA_R` `STSA_N` `STSA_R` | 時間方向の階層を切り替えられる位置のスライス |
-| 6, 7 | `RADL_N`, `RADL_R` | ランダムアクセス点の前に表示され、正しく復号できるスライス |
-| 8, 9 | `RASL_N`, `RASL_R` | ランダムアクセス点の前に表示され、そこから再生すると捨てるスライス |
-| 16〜18 | `BLA_W_LP` `BLA_W_RADL` `BLA_N_LP` | 繋ぎ合わせた位置のランダムアクセス点 |
-| 19, 20 | `IDR_W_RADL`, `IDR_N_LP` | IDR (それより前の画像を参照しない) |
-| 21 | `CRA_NUT` | CRA (前の画像を参照するスライスが後に続いてよいランダムアクセス点) |
-| 22〜31 | | 予約 (22, 23 はランダムアクセス点用) |
-| 32 | `VPS_NUT` | VPS |
-| 33 | `SPS_NUT` | SPS |
-| 34 | `PPS_NUT` | PPS |
-| 35 | `AUD_NUT` | アクセスユニットの区切り |
-| 36, 37 | `EOS_NUT`, `EOB_NUT` | シーケンスの終わり、ストリームの終わり |
-| 38 | `FD_NUT` | フィラーデータ (パディング) |
-| 39, 40 | `PREFIX_SEI_NUT`, `SUFFIX_SEI_NUT` | SEI (補助情報。エンコーダの名前や HDR の情報など) |
-| 41〜47 | | 予約 |
-| 48〜63 | | 規定なし (アプリケーションが自由に使う) |
+| `forbidden_zero_bit` | 1 | 使えない。HM は 1 なら assert で止まる |
+| `nuh_temporal_id_plus1` | 0 | 使えない (TemporalId は `nuh_temporal_id_plus1 − 1`) |
+| TemporalId | 0 以外 | `nuh_layer_id` が 0 の BLA・IDR・CRA・VPS・SPS・EOS・EOB では使えない (HM の検査) |
+| TemporalId | 0 | `nuh_layer_id` が 0 の TSA・STSA では使えない (HM の検査) |
+| `nuh_layer_id` | 0 以外 | スケーラブル・マルチビュー・3D の拡張のレイヤ。FFmpeg は上限を 62 としている |
 
-名前の `_N` は他の画像から参照されない画像、`_R` は参照される画像です。16〜23 の画像を IRAP (ランダムアクセス点) と呼び、再生はここから始められます。
-IO_HEVC の `getUnitTypeString()` が名前を返すのは 19, 20, 32, 33, 34, 39, 40 だけで、それ以外は `(unknown)` です ([[機能|API]])。
+tests/data の `rext444.hevc` の最後の NAL ユニットは、ヘッダが `50 2f` です。
+
+```
+0101 0000 0010 1111
+F=0, nal_unit_type = 101000 = 40 (SUFFIX_SEI_NUT), nuh_layer_id = 000101 = 5, nuh_temporal_id_plus1 = 111 = 7
+```
+
+`nal_unit_type` は `(0x50 >> 1) & 0x3f`、`nuh_layer_id` は 1 バイト目の最下位ビットと 2 バイト目の上位 5 ビットにまたがります。
+
+## エミュレーション防止とバイトストリームの決まり
+
+H.265 の NAL ユニットのセマンティクスの決まりです (HM の `NALwrite.cpp` のコメントに引用があります)。
+
+| 決まり | 内容 |
+|---|---|
+| 防止バイト | `emulation_prevention_three_byte` は 0x03。読む側は捨てる |
+| NAL ユニットの最後 | 最後のバイトは 0x00 にならない |
+| 現れない 3 バイト | バイト境界から始まる `00 00 00`、`00 00 01`、`00 00 02` は NAL ユニットの中に現れない |
+| 現れない 4 バイト | `00 00 03` で始まる 4 バイトは、`00 00 03 00`〜`00 00 03 03` 以外は現れない |
+| cabac_zero_word | RBSP が `00` で終わるとき (スライスの末尾に cabac_zero_word を足した場合だけ起きる) は、最後に 0x03 を 1 つ足す |
+
+書く側の手順は単純で、`00 00` の後に 0x00〜0x03 のバイトが来たら、その前に 0x03 を入れます。HM の `writeNaluContent()` もこの形です。
+
+![エミュレーション防止バイトの入れ方と外し方](https://raw.githubusercontent.com/wiki/yoya/IO_HEVC/images/hevc-epb.svg)
+
+Annex B のバイトストリームの中の要素です (HM の `AnnexBread.cpp` が同じ名前で読みます)。
+
+| 要素 | 値 | 位置 |
+|---|---|---|
+| `leading_zero_8bits` | 0x00 | 最初の開始コードの前に任意の数 |
+| `zero_byte` | 0x00 | 開始コードの直前。これが付くと 4 バイトの開始コード |
+| `start_code_prefix_one_3bytes` | `00 00 01` | NAL ユニットの直前 |
+| `trailing_zero_8bits` | 0x00 | NAL ユニットの後に任意の数 |
+
+![Annex B のバイトストリームの要素 (main.hevc)](https://raw.githubusercontent.com/wiki/yoya/IO_HEVC/images/hevc-annexb.svg)
+
+tests/data の `main.hevc` (make.php で作る 114 バイトの生成データ) は、これらを 1 つのファイルに入れています。
+
+```
+00000000: 0000 0000 0146 0150 0000 0001 4001 0c01  .....F.P....@...
+(中略)
+00000050: 0105 02ab cd80 0000 0126 01af 0000 0300  .........&......
+00000060: 0003 0102 0380 0000 0001 0202 d000 0003  ................
+00000070: 0280                                     ..
+```
+
+- 先頭の `00` が `leading_zero_8bits`、続く `00 00 00 01` が 4 バイトの開始コードです。
+- `46 01 50` は AUD (35) です。`50` = `010` (`pic_type` 2) + `1` (rbsp_stop_one_bit) + `0000`。
+- `26 01 af 00 00 03 00 00 03 01 02 03 80` は IDR_W_RADL (19) のスライスで、防止バイトが 2 つ入っています。2 つ目の `00 00 03 01` を外すと `00 00 01` になり、外す前にストリーム全体を開始コードで切らないと、ここで NAL ユニットが切れてしまいます。
+- `02 02` は TRAIL_R (1) で、`nuh_temporal_id_plus1` が 2 (TemporalId 1) です。
+
+IO_HEVC の解析結果です (`start` は開始コードの始まり。2 つ目以降は前の NAL ユニットの直後。`offset` は NAL ヘッダの位置)。
+
+```
+35 1 start:1 offset:5 length:3
+32 1 start:8 offset:12 length:24
+33 1 start:36 offset:39 length:29
+34 1 start:68 offset:71 length:4
+39 1 start:75 offset:79 length:7
+19 1 start:86 offset:89 length:13
+1 2 start:102 offset:106 length:8
+```
+
+列は `nal_unit_type`、`nuh_temporal_id_plus1`、`_startOffset`、`_offset`、`_length` です。
 
 ## RBSP と記法
 
@@ -275,15 +359,79 @@ RBSP の最後には `rbsp_stop_one_bit` (1) があり、その後バイトの�
 
 `sample.265` は Main (1) ですが、Main 10 (2) の互換フラグも立っているので、2 の形で読みます。
 
-| `general_profile_idc` | プロファイル |
-|---|---|
-| 1 | Main (8 ビット、4:2:0) |
-| 2 | Main 10 (10 ビットまで、4:2:0) |
-| 3 | Main Still Picture (静止画 1 枚) |
-| 4 | 範囲拡張 (Main 4:2:2 10、Main 4:4:4 など) |
-| 5〜11 | 高スループット、マルチビュー、スケーラブル、3D、スクリーンコンテンツなどの拡張 |
+プロファイルの番号は下の「プロファイルの番号の全一覧」にあります。
 
 レベルは 1, 2, 2.1, 3, 3.1, 4, 4.1, 5, 5.1, 5.2, 6, 6.1, 6.2 で、`general_level_idc` はその 30 倍 (3.1 なら 93) です。`sample.265` は 30 (レベル 1) です。
+
+## プロファイルの番号の全一覧
+
+`general_profile_idc` は 5 ビットです。
+
+| 値 | プロファイル | 規定の場所 |
+|---|---|---|
+| 0 | (使わない) | |
+| 1 | Main (8 ビット、4:2:0) | A.3.2 |
+| 2 | Main 10 (10 ビットまで、4:2:0) | A.3.3 |
+| 3 | Main Still Picture (静止画 1 枚) | A.3.4 |
+| 4 | 範囲拡張 (Format range extensions: Main 4:2:2 10、Main 4:4:4、Main 12 など) | A.3.5 |
+| 5 | 高スループット (High throughput) | A.3.6 |
+| 6 | Multiview Main (MV-HEVC) | G.11.1 |
+| 7 | Scalable Main、Scalable Main 10 (SHVC) | H.11.1 |
+| 8 | 3D Main (3D-HEVC) | I.11.1 |
+| 9 | スクリーンコンテンツ符号化 (SCC) | A.3.7 |
+| 10 | Scalable 範囲拡張 | H.11.1 |
+| 11 | 高スループットのスクリーンコンテンツ符号化 | A.3.8 |
+| 12〜31 | (予約) | |
+
+番号と規定の場所は GStreamer の `gsth265parser.h` の注記で、1〜5 は HM の `Profile::Name`、1〜4・6・9 は FFmpeg の `AV_PROFILE_HEVC_*` と一致します。`general_profile_space` は 0 以外を使いません (FFmpeg の CBS は 0 以外をエラーにします)。
+
+## SEI の payloadType
+
+SEI NAL ユニットの中には、`payloadType` と `payloadSize` (どちらも、0xFF のバイト 1 つにつき 255 を足し、最後に 0〜254 の 1 バイトを足す可変長の形) を持つ SEI メッセージが並びます。H.265 で使う主な値です。H.265 の Annex D とその後の版の全部を確かめられなかったので、HM (`SEI.h`) と FFmpeg (`sei.h`) の両方が同じ番号で持つものに限っています。
+
+| payloadType | 名前 | | payloadType | 名前 |
+|---|---|---|---|---|
+| 0 | buffering_period | | 132 | decoded_picture_hash (MD5 / CRC / チェックサム) |
+| 1 | pic_timing | | 133 | scalable_nesting |
+| 2 | pan_scan_rect | | 134 | region_refresh_info |
+| 3 | filler_payload | | 135 | no_display |
+| 4 | user_data_registered_itu_t_t35 | | 136 | time_code |
+| 5 | user_data_unregistered (16 バイトの UUID と自由なデータ) | | 137 | mastering_display_colour_volume |
+| 6 | recovery_point | | 138 | segmented_rect_frame_packing_arrangement |
+| 9 | scene_info | | 139 | temporal_motion_constrained_tile_sets |
+| 15 | picture_snapshot | | 140 | chroma_resampling_filter_hint |
+| 16, 17 | progressive_refinement_segment_start / end | | 141 | knee_function_info |
+| 19 | film_grain_characteristics | | 142 | colour_remapping_info |
+| 22 | post_filter_hint | | 143 | deinterlaced_field_identification |
+| 23 | tone_mapping_info | | 144 | content_light_level_info |
+| 45 | frame_packing_arrangement | | 145 | dependent_rap_indication |
+| 47 | display_orientation | | 146 | coded_region_completion |
+| 56 | green_metadata | | 147 | alternative_transfer_characteristics |
+| 128 | structure_of_pictures_info | | 148 | ambient_viewing_environment |
+| 129 | active_parameter_sets | | 149 | content_colour_volume |
+| 130 | decoding_unit_info | | 150〜152, 154〜158 | 360 度映像の投影・回転・パッキング、regional_nesting、MCTS 抽出 |
+| 131 | temporal_sub_layer_zero_index | | 200〜202 | sei_manifest、sei_prefix_indication、annotated_regions |
+
+`payloadType` の番号は H.264・H.265・H.266 で共通の空間です。同じ番号は同じ意味ですが、同じ名前でも規格によって番号が違うものがあります。scalable nesting は H.264 では 30、H.265 では 133 です (FFmpeg の `sei.h` の注記)。
+
+## 値の上限
+
+FFmpeg の `hevc.h` が、H.265 の各節を引いて定数にしている上限です。配列の大きさを決めるときの目安になります。
+
+| 項目 | 上限 | 根拠の節 |
+|---|---|---|
+| VPS の番号 (`vps_video_parameter_set_id`) | 0〜15 (u(4)) | 7.4.2.1 |
+| SPS の番号 | 0〜15 | 7.4.3.2.1 |
+| PPS の番号 | 0〜63 | 7.4.3.3.1 |
+| サブレイヤの数 | 7 (`vps_max_sub_layers_minus1` は 0〜6) | 7.4.3.1 |
+| レイヤの数 | 63 (`vps_max_layers_minus1` は 0〜62) | 7.4.3.1 |
+| DPB の大きさ (MaxDpbSize) | 16 | A.4.2 |
+| short_term_ref_pic_set の数 | 64 | 7.4.3.2.1 |
+| CTB の大きさ (CtbLog2SizeY) | 4〜6 (16〜64 画素) | A.3 |
+| 輝度の画素数 (MaxLumaPs) | 35651584 (表 A.6 の最大) | A.4.1 |
+| 幅・高さ | sqrt(MaxLumaPs × 8) から 16888 | A.4.1 |
+| タイルの行・列 | 22 行、20 列 | A.4.1 |
+| スライスセグメントの数 | 600 | A.4.2 |
 
 # レベル 4: 実務
 
@@ -339,6 +487,24 @@ HEVC のデータを読むプログラムでは、次の点に気を付けます
 - 参照の検査: 存在しない番号のパラメータセットを参照するスライスや、途中で内容が変わったパラメータセットに備えます。
 - 長さ前置の形: MP4 の中の長さの値が、残りのデータより大きいことがあります。
 
+## hvcC の実装の癖
+
+FFmpeg の `hevc.h` の `ff_hevc_is_hvcc()` は、extradata が hvcC (ISO/IEC 14496-15 の HEVCDecoderConfigurationRecord) か Annex B かを、次のように見分けています。
+
+- 23 バイト以上あること (hvcC の固定部分の大きさ)。
+- 1 バイト目 (`configurationVersion`) が 1。または 0 で、2 バイト目が 0 でないか 3 バイト目が 1 より大きいこと。
+
+`configurationVersion` が 0 の hvcC は規格が固まる前の形で、古い muxer がまだ書く、と FFmpeg の注記にあります。Annex B の extradata は `00 00 00 01` か `00 00 01` で始まるので、この条件で区別できます。
+
+## 脆弱性の例
+
+| CVE | 実装 | 内容 |
+|---|---|---|
+| CVE-2014-9319 | FFmpeg 2.1.6 より前など | `hevc_ps.c` の `ff_hevc_decode_nal_sps` で範囲外アクセス。細工した .bit ファイルでサービス拒否 |
+| CVE-2015-8217 | FFmpeg 2.8.2 より前 | `hevc_ps.c` の `ff_hevc_parse_sps` が `chroma_format_idc` を検査せず、配列の範囲外アクセス |
+
+どちらも SPS の解析で起きていて、IO_HEVC が読む範囲 (`chroma_format_idc` など) に当たります。表の値を配列の添字に使う前に範囲を確かめる、という上の「安全」の項目の実例です。
+
 ## 道具
 
 | 道具 | 使い方 |
@@ -358,8 +524,20 @@ Annex B では `00 00 01` が NAL ユニットの始まりを示します。ペ�
 
 [テストデータ生成コード](https://github.com/yoya/IO_HEVC/blob/master/tests/data/make.php) · [テストの期待値](https://github.com/yoya/IO_HEVC/blob/master/tests/run.php)
 
+## うんちく
+
+- `forbidden_zero_bit` は HEVC では常に 0 で、HM は 1 なら assert で止まります。AV1 にも同じ役の `obu_forbidden_bit` があり、こちらは MPEG-2 TS のストリーム ID に見える並びを作らないためと説明されています (IO_AV1 の Wiki)。
+- `nal_unit_type` の `_N` と `_R` は偶数と奇数で交互に並ぶので、0〜15 では最下位ビットで「参照されうるか」が分かります。
+- SEI の `payloadType` は H.264・H.265・H.266 で共通の番号の空間です。HM が持つ H.265 の SEI の番号は、0〜56 の一部と、128 (`structure_of_pictures_info`) から先です。
+- H.265 の版は ITU-T の一覧で 11 あります: 04/13、10/14、04/15、12/16、02/18、06/19、11/19、08/21、09/23、07/24、01/26。今有効なのは 01/26 だけで、ほかは置き換えられた版です。
+- FFmpeg の `hevc.h` の NAL ユニットの種類の表は、2018 年 2 月の版 (T-REC-H.265-201802) の Table 7-1 を出典にしています。IO_HEVC の `NAL.php` は 2016 年 12 月の版を出典にしています。
+
 ## 仕様
 
 - [ITU-T H.265 High efficiency video coding](https://www.itu.int/rec/T-REC-H.265) (無料で読める。ISO/IEC 23008-2 と同じ内容)
   - 7.3 シンタックス、Table 7-1 NAL ユニットの種類、9.2 指数ゴロム符号、Annex A プロファイル・ティア・レベル、Annex B バイトストリーム
 - ISO/IEC 14496-15 (MP4 に AVC・HEVC を入れる方法。`hvcC` の形)
+- [HM (HEVC のリファレンス実装)](https://vcgit.hhi.fraunhofer.de/jvet/HM) (`NALwrite.cpp` のエミュレーション防止の決まり、`NALread.cpp` の NAL ヘッダの検査、`AnnexBread.cpp`、`SEI.h`。確認には GitHub の写し KanaLab/HM を使った)
+- [FFmpeg の libavcodec/hevc/hevc.h](https://github.com/FFmpeg/FFmpeg/blob/master/libavcodec/hevc/hevc.h) (Table 7-1 の名前、値の上限、`ff_hevc_is_hvcc()`)、[sei.h](https://github.com/FFmpeg/FFmpeg/blob/master/libavcodec/sei.h)、[cbs_h265_syntax_template.c](https://github.com/FFmpeg/FFmpeg/blob/master/libavcodec/cbs_h265_syntax_template.c)、[cbs_sei_syntax_template.c](https://github.com/FFmpeg/FFmpeg/blob/master/libavcodec/cbs_sei_syntax_template.c)
+- [GStreamer の gsth265parser.h](https://github.com/GStreamer/gstreamer/blob/main/subprojects/gst-plugins-bad/gst-libs/gst/codecparsers/gsth265parser.h) (`general_profile_idc` の番号と規定の節)
+- [CVE-2014-9319](https://www.cve.org/CVERecord?id=CVE-2014-9319)、[CVE-2015-8217](https://www.cve.org/CVERecord?id=CVE-2015-8217) (FFmpeg)
